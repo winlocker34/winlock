@@ -1,29 +1,36 @@
-
-name: Build PasswordExitApp
+name: Build GTA6InstallerInPC
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
 
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install .NET
+      - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
 
-      - name: Build EXE
-        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+      - name: Publish EXE
+        run: >
+          dotnet publish PasswordExitApp.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o publish
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
-          name: PasswordExitApp
-          path: bin/Release/net8.0-windows/win-x64/publish/
+          name: GTA6InstallerInPC
+          path: publish/GTA6InstallerInPC.exe
+          if-no-files-found: error
