@@ -3,85 +3,100 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace PasswordExitApp;
-
-public sealed class MainForm : Form
+namespace PasswordExitApp
 {
-    private const string ExitPassword = "1234";
-    private bool allowClose = false;
-
-    public MainForm()
+    public class MainForm : Form
     {
-        Text = "PasswordExitApp";
-        Size = new Size(500, 300);
-        StartPosition = FormStartPosition.CenterScreen;
+        private const string ExitPassword = "559021";
+        private bool allowClose = false;
 
-        var title = new Label
+        public MainForm()
         {
-            Text = "Приложение запущено",
-            Dock = DockStyle.Top,
-            Height = 100,
-            TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 20, FontStyle.Bold)
-        };
+            Text = "Моё приложение";
+            BackColor = Color.FromArgb(25, 25, 35);
+            ForeColor = Color.White;
+            FormBorderStyle = FormBorderStyle.None;
+            WindowState = FormWindowState.Maximized;
+            TopMost = true;
+            StartPosition = FormStartPosition.CenterScreen;
 
-        var button = new Button
+            var title = new Label
+            {
+                Text = "ПРИЛОЖЕНИЕ ЗАПУЩЕНО",
+                ForeColor = Color.White,
+                Font = new Font("Arial", 28, FontStyle.Bold),
+                AutoSize = true,
+                Location = new Point(50, 50)
+            };
+
+            var exitButton = new Button
+            {
+                Text = "Закрыть приложение",
+                Font = new Font("Arial", 14),
+                Size = new Size(230, 55),
+                Location = new Point(50, 120)
+            };
+
+            exitButton.Click += (s, e) => Close();
+
+            Controls.Add(title);
+            Controls.Add(exitButton);
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            Text = "Выйти",
-            Width = 150,
-            Height = 45,
-            Left = 165,
-            Top = 140
-        };
-
-        button.Click += (_, _) => Close();
-
-        Controls.Add(title);
-        Controls.Add(button);
-
-        FormClosing += (_, e) =>
-        {
-            if (allowClose) return;
-
-            using var prompt = new Form
+            if (!allowClose)
             {
-                Text = "Введите пароль",
-                Width = 320,
-                Height = 160,
-                StartPosition = FormStartPosition.CenterScreen
-            };
+                using (var prompt = new Form())
+                using (var input = new TextBox())
+                using (var ok = new Button())
+                using (var cancel = new Button())
+                {
+                    prompt.Text = "Подтверждение выхода";
+                    prompt.Size = new Size(340, 170);
+                    prompt.StartPosition = FormStartPosition.CenterScreen;
+                    prompt.FormBorderStyle = FormBorderStyle.FixedDialog;
+                    prompt.MaximizeBox = false;
+                    prompt.MinimizeBox = false;
+                    prompt.TopMost = true;
 
-            var input = new TextBox
-            {
-                Left = 20,
-                Top = 20,
-                Width = 260,
-                UseSystemPasswordChar = true
-            };
+                    input.PasswordChar = '*';
+                    input.Location = new Point(20, 20);
+                    input.Width = 280;
 
-            var ok = new Button
-            {
-                Text = "Подтвердить",
-                Left = 85,
-                Top = 65,
-                Width = 130
-            };
+                    ok.Text = "Подтвердить";
+                    ok.Location = new Point(20, 65);
+                    ok.DialogResult = DialogResult.OK;
 
-            ok.Click += (_, _) =>
-            {
-                if (input.Text == ExitPassword)
-                    prompt.DialogResult = DialogResult.OK;
-                else
-                    MessageBox.Show("Неверный пароль!");
-            };
+                    cancel.Text = "Отмена";
+                    cancel.Location = new Point(130, 65);
+                    cancel.DialogResult = DialogResult.Cancel;
 
-            prompt.Controls.Add(input);
-            prompt.Controls.Add(ok);
+                    prompt.Controls.Add(input);
+                    prompt.Controls.Add(ok);
+                    prompt.Controls.Add(cancel);
+                    prompt.AcceptButton = ok;
+                    prompt.CancelButton = cancel;
 
-            if (prompt.ShowDialog() == DialogResult.OK)
-                allowClose = true;
-            else
-                e.Cancel = true;
-        };
+                    if (prompt.ShowDialog(this) == DialogResult.OK &&
+                        input.Text == ExitPassword)
+                    {
+                        allowClose = true;
+                    }
+                    else
+                    {
+                        e.Cancel = true;
+                        MessageBox.Show(
+                            "Неверный пароль или выход отменён.",
+                            "Выход запрещён",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning
+                        );
+                    }
+                }
+            }
+
+            base.OnFormClosing(e);
+        }
     }
 }
