@@ -1,7 +1,9 @@
 
-name: Build Windows EXE
+name: Build PasswordExitApp
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -9,7 +11,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Download project
+      - name: Download repository
         uses: actions/checkout@v4
 
       - name: Install .NET
@@ -17,11 +19,11 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Build application
-        run: dotnet publish PasswordExitApp.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+      - name: Build EXE
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
           name: PasswordExitApp
-          path: publish/
+          path: bin/Release/net8.0-windows/win-x64/publish/
